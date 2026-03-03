@@ -1,0 +1,551 @@
+.pet-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pet {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.pet:active {
+  cursor: grabbing;
+}
+
+.pet.dragging {
+  cursor: grabbing;
+}
+
+.pet-sprite {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center bottom;
+  /* Smooth physics-based transitions */
+  transition: transform 0.08s linear;
+}
+
+.pet-image {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  pointer-events: none;
+  /* No additional transform - controlled by parent squash/stretch */
+}
+
+/* Shadow under pet */
+.pet-shadow {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 60px;
+  height: 12px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.25) 0%, transparent 70%);
+  border-radius: 50%;
+  transition: all 0.1s ease;
+}
+
+/* ====== SQUASH & STRETCH STATES ====== */
+
+/* Idle - breathing handled by physics, but we can add subtle tilt */
+.pet.idle .pet-sprite {
+  animation: subtle-sway 4s ease-in-out infinite;
+}
+
+@keyframes subtle-sway {
+  0%, 100% { transform: rotate(-0.5deg); }
+  50% { transform: rotate(0.5deg); }
+}
+
+/* Walking - bounce handled by physics */
+.pet.walking .pet-sprite {
+  /* Physics handles the squash/stretch */
+}
+
+/* Running - faster bounce handled by physics */
+.pet.running .pet-sprite {
+  /* Physics handles the squash/stretch */
+}
+
+/* Jumping - physics handles stretch */
+.pet.jumping .pet-sprite {
+  transition: transform 0.05s linear;
+}
+
+/* Landing - squash handled by physics */
+.pet.landing .pet-sprite {
+  transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Sitting - smaller, relaxed */
+.pet.sitting .pet-sprite {
+  transform: scale(0.9, 0.85) translateY(5px);
+}
+
+/* Lying - horizontal squash */
+.pet.lying .pet-sprite {
+  transform: scale(1.1, 0.75) translateY(10px) rotate(-3deg);
+}
+
+/* Sleeping - gentle squash with deep breathing */
+.pet.sleeping .pet-sprite {
+  filter: brightness(0.95);
+}
+
+/* Playing - excited squash */
+.pet.playing .pet-sprite {
+  /* Physics handles this */
+}
+
+/* Eating - happy squish */
+.pet.eating .pet-sprite {
+  /* Physics handles this */
+}
+
+/* Scared - flatten */
+.pet.scared .pet-sprite {
+  transform: scale(1.15, 0.8);
+  animation: scared-shake 0.1s ease-in-out infinite;
+}
+
+@keyframes scared-shake {
+  0%, 100% { transform: scale(1.15, 0.8) rotate(-3deg); }
+  50% { transform: scale(1.15, 0.8) rotate(3deg); }
+}
+
+/* ====== DIRECTION FLIP ====== */
+.pet.facing-left .pet-image {
+  transform: scaleX(-1);
+}
+
+.pet.facing-right .pet-image {
+  transform: scaleX(1);
+}
+
+/* ====== BUBBLES & INDICATORS ====== */
+
+/* Sleep bubble */
+.sleep-bubble {
+  position: absolute;
+  top: -30px;
+  right: -5px;
+  font-size: 24px;
+  animation: bubble-float 2.5s ease-in-out infinite;
+}
+
+@keyframes bubble-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-15px) scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* Status bar */
+.pet-status {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 5px 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pet:hover .pet-status {
+  opacity: 1;
+}
+
+.status-item {
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.15));
+}
+
+/* Mood indicator */
+.mood-indicator {
+  position: absolute;
+  top: -55px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px;
+  animation: mood-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 8px 14px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes mood-pop {
+  0% { transform: translateX(-50%) scale(0); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* ====== CONTEXT MENU ====== */
+.context-menu {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 8px 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  min-width: 150px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.context-menu-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.context-menu-item:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.context-menu-item:active {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* ====== DARK MODE ====== */
+@media (prefers-color-scheme: dark) {
+  .pet-status {
+    background: rgba(40, 40, 40, 0.92);
+  }
+
+  .mood-indicator {
+    background: rgba(40, 40, 40, 0.95);
+  }
+
+  .context-menu {
+    background: rgba(40, 40, 40, 0.95);
+  }
+
+  .context-menu-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .context-menu-item:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ====== CUSTOMIZATION PANEL ====== */
+.customization-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  backdrop-filter: blur(5px);
+}
+
+.customization-panel {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.panel-content {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section h3 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.pet-option {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.pet-option:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.pet-option.selected {
+  border-color: #667eea;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.pet-preview {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.pet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pet-info .pet-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.pet-info .pet-traits {
+  font-size: 11px;
+  color: #888;
+}
+
+.pet-name-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: border-color 0.2s;
+}
+
+.pet-name-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.personality-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trait {
+  padding: 10px 14px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.trait.active {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+  color: #667eea;
+  font-weight: 500;
+}
+
+.stats-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-bar span {
+  width: 50px;
+  font-size: 13px;
+  color: #666;
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  background: #f5f5f5;
+  border-top: 1px solid #e0e0e0;
+}
+
+.cancel-btn, .save-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-btn {
+  background: white;
+  border: 2px solid #e0e0e0;
+  color: #666;
+}
+
+.cancel-btn:hover {
+  background: #f5f5f5;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Dark mode for customization panel */
+@media (prefers-color-scheme: dark) {
+  .customization-panel {
+    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+    color: #fff;
+  }
+
+  .pet-option {
+    background: #333;
+    border-color: #444;
+  }
+
+  .pet-option:hover {
+    border-color: #667eea;
+  }
+
+  .pet-option.selected {
+    background: rgba(102, 126, 234, 0.2);
+  }
+
+  .pet-info .pet-name {
+    color: #fff;
+  }
+
+  .pet-name-input {
+    background: #333;
+    border-color: #444;
+    color: #fff;
+  }
+
+  .trait {
+    background: #333;
+    color: #aaa;
+  }
+
+  .trait.active {
+    color: #8b9ff0;
+  }
+
+  .stat-bar span {
+    color: #aaa;
+  }
+
+  .bar {
+    background: #444;
+  }
+
+  .panel-footer {
+    background: #222;
+    border-color: #333;
+  }
+
+  .cancel-btn {
+    background: #333;
+    border-color: #444;
+    color: #aaa;
+  }
+
+  .cancel-btn:hover {
+    background: #444;
+  }
+}
