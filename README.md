@@ -4,10 +4,13 @@ A cute desktop virtual pet app built with Tauri, React, and TypeScript. Your pet
 
 ## Features
 
-- 🐱 Animated virtual pet using Lottie animations
+- 🐱 Animated virtual pet with CSS sprite-based Cloud Fox, plus emoji-based Cat, Dog, Bunny, Panda, and Penguin
 - 🖥️ Desktop app with Tauri (lightweight, native performance)
 - 💾 Persistent state with Tauri Store plugin
-- 🔔 Desktop notifications
+- 🎨 Custom pet image upload support
+- 🎭 Personality system (lazy, active, playful, curious)
+- 📊 Decaying stats (hunger, happiness, energy) with mood indicators
+- 🔔 Desktop notifications for low stats
 - 🚀 Auto-start on boot option
 - 🎨 Modern UI with Tailwind CSS
 
@@ -16,7 +19,7 @@ A cute desktop virtual pet app built with Tauri, React, and TypeScript. Your pet
 - **Frontend**: React 19 + TypeScript + Vite
 - **Desktop**: Tauri 2.x (Rust backend)
 - **State**: Zustand
-- **Animations**: Lottie React
+- **Animations**: CSS transform-based sprite animations
 - **Styling**: Tailwind CSS 4.x
 
 ## Getting Started

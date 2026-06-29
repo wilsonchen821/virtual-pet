@@ -14,22 +14,20 @@
     "windows": [
       {
         "title": "Virtual Pet",
-        "width": 9999,
-        "height": 9999,
+        "width": 400,
+        "height": 400,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "resizable": false,
-        "center": false,
-        "x": 0,
-        "y": 0,
+        "center": true,
         "visible": true,
         "focus": false
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; img-src 'self' asset: https://asset.tauri.dev data:; script-src 'unsafe-eval' 'self'"
     }
   },
   "bundle": {
