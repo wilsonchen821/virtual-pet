@@ -14,14 +14,13 @@
     "windows": [
       {
         "title": "Virtual Pet",
-        "width": 400,
-        "height": 400,
+        "width": 160,
+        "height": 180,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "resizable": false,
-        "center": true,
         "visible": true,
         "focus": false
       }

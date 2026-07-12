@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import type { PetState } from '../Pet';
+import type { PetBehaviorState } from '../types/pet';
 
 interface CloudFoxProps {
-  state: PetState;
+  state: PetBehaviorState;
   size: number;
   facingLeft: boolean;
 }
@@ -12,7 +12,7 @@ interface CloudFoxProps {
 // We'll treat it as a single image and create CSS-based frame animations
 
 // Animation states with frame-like CSS transforms
-const ANIMATIONS: Record<PetState, { frames: number; fps: number; transforms: string[] }> = {
+const ANIMATIONS: Record<PetBehaviorState, { frames: number; fps: number; transforms: string[] }> = {
   idle: { frames: 2, fps: 4, transforms: ['scaleY(1) scaleX(1)', 'scaleY(1.02) scaleX(0.99)'] },
   walking: { frames: 4, fps: 8, transforms: ['translateY(0)', 'translateY(-3px)', 'translateY(0)', 'translateY(-3px)'] },
   running: { frames: 4, fps: 12, transforms: ['scaleX(1.05) scaleY(0.95)', 'scaleX(0.95) scaleY(1.05) translateY(-5px)', 'scaleX(1.05) scaleY(0.95)', 'scaleX(0.95) scaleY(1.05) translateY(-5px)'] },
@@ -29,7 +29,7 @@ export function CloudFox({ state, size, facingLeft }: CloudFoxProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const animationRef = useRef<number | null>(null);
   const lastTimeRef = useRef(performance.now());
-  const prevStateRef = useRef<PetState>(state);
+  const prevStateRef = useRef<PetBehaviorState>(state);
 
   const config = ANIMATIONS[state];
 

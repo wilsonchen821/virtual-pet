@@ -31,6 +31,13 @@ async fn get_screen_size(window: WebviewWindow) -> Result<(u32, u32), String> {
 }
 
 #[tauri::command]
+async fn set_window_size(window: WebviewWindow, width: f64, height: f64) -> Result<(), String> {
+    window
+        .set_size(tauri::Size::Physical(tauri::PhysicalSize { width: width as u32, height: height as u32 }))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn set_always_on_top(window: WebviewWindow, always_on_top: bool) -> Result<(), String> {
     window
         .set_always_on_top(always_on_top)
@@ -117,6 +124,7 @@ pub fn run() {
             set_window_position,
             get_window_position,
             get_screen_size,
+            set_window_size,
             set_always_on_top,
             bring_to_front,
             set_ignore_cursor_events,

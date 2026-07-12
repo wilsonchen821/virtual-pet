@@ -1,15 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { LazyStore } from "@tauri-apps/plugin-store";
-import type { PetConfig } from "../Pet";
-
-interface PetState {
-  petConfig: PetConfig;
-  customPets: PetConfig[];
-  position: { x: number; y: number };
-  hunger: number;
-  happiness: number;
-  energy: number;
-}
+import type { PetSaveState } from "../types/pet";
 
 const STORE_PATH = "pet-state.json";
 
@@ -38,7 +29,7 @@ export function usePetStore() {
     }, 300);
   }, [getStore]);
 
-  const saveAll = useCallback(async (state: Partial<PetState>) => {
+  const saveAll = useCallback(async (state: Partial<PetSaveState>) => {
     try {
       const store = await getStore();
       const entries = Object.entries(state) as [string, unknown][];
@@ -51,13 +42,13 @@ export function usePetStore() {
     }
   }, [getStore]);
 
-  const loadState = useCallback(async (): Promise<Partial<PetState> | null> => {
+  const loadState = useCallback(async (): Promise<Partial<PetSaveState> | null> => {
     try {
       const store = await getStore();
       const keys = await store.keys();
       if (keys.length === 0) return null;
 
-      const state: Partial<PetState> = {};
+      const state: Partial<PetSaveState> = {};
       for (const key of keys) {
         const value = await store.get<unknown>(key);
         if (value !== undefined) {
