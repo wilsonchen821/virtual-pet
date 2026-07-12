@@ -11,6 +11,9 @@ const MOVEMENT_OPTIONS: MovementMode[] = ["calm", "normal", "lively"];
 
 export function SettingsPanel({ settings, onChange, onResetPet, onResetAll }: SettingsPanelProps) {
   const patch = (patchSettings: Partial<PetSettings>) => onChange({ ...settings, ...patchSettings });
+  const patchLlm = (patchSettings: Partial<PetSettings["llm"]>) => {
+    patch({ llm: { ...settings.llm, ...patchSettings } });
+  };
 
   return (
     <section className="dashboard-panel settings-panel">
@@ -70,6 +73,42 @@ export function SettingsPanel({ settings, onChange, onResetPet, onResetAll }: Se
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="setting-group llm-settings">
+        <div>
+          <span className="setting-label">Pet Chat LLM</span>
+          <p>Saved locally on this device. Leave fields blank to use environment variables.</p>
+        </div>
+
+        <label className="settings-field">
+          <span>API key</span>
+          <input
+            type="password"
+            value={settings.llm.apiKey}
+            placeholder="sk-..."
+            autoComplete="off"
+            onChange={(event) => patchLlm({ apiKey: event.target.value })}
+          />
+        </label>
+
+        <label className="settings-field">
+          <span>Model</span>
+          <input
+            value={settings.llm.model}
+            placeholder="gpt-4o-mini"
+            onChange={(event) => patchLlm({ model: event.target.value })}
+          />
+        </label>
+
+        <label className="settings-field">
+          <span>Base URL</span>
+          <input
+            value={settings.llm.baseUrl}
+            placeholder="https://api.openai.com/v1"
+            onChange={(event) => patchLlm({ baseUrl: event.target.value })}
+          />
+        </label>
       </div>
 
       <div className="danger-actions">

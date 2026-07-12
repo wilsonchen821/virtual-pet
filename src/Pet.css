@@ -431,6 +431,11 @@ button {
   background: #2f6f68;
 }
 
+.primary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .secondary-action {
   color: #243330;
   background: #e8f0eb;
@@ -588,6 +593,91 @@ button {
   font-weight: 800;
 }
 
+.chat-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 12px;
+}
+
+.chat-thread {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(37, 55, 53, 0.1);
+  border-radius: 12px;
+  background: #f5f9f6;
+}
+
+.chat-empty {
+  margin: auto;
+  max-width: 360px;
+  color: #66716e;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.chat-message {
+  display: grid;
+  max-width: min(78%, 520px);
+  gap: 4px;
+}
+
+.chat-message span {
+  color: #65706d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-message p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: #1c2524;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(40, 55, 52, 0.08);
+  line-height: 1.42;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+}
+
+.chat-message.user span {
+  text-align: right;
+}
+
+.chat-message.user p {
+  color: #f9fbf7;
+  background: #2f6f68;
+}
+
+.chat-message.assistant.pending p {
+  color: #65706d;
+  font-style: italic;
+}
+
+.chat-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.chat-input-row input {
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(37, 55, 53, 0.16);
+  border-radius: 10px;
+  color: #172522;
+  background: #fbfcfa;
+}
+
 .level-card {
   display: grid;
   gap: 10px;
@@ -671,10 +761,46 @@ button {
   margin-top: 16px;
 }
 
+.llm-settings {
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(37, 55, 53, 0.1);
+  border-radius: 12px;
+  background: #f5f9f6;
+}
+
+.llm-settings p {
+  margin: 4px 0 0;
+  color: #65706d;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .setting-label {
   color: #52615e;
   font-size: 13px;
   font-weight: 900;
+}
+
+.settings-field {
+  display: grid;
+  gap: 6px;
+}
+
+.settings-field span {
+  color: #52615e;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.settings-field input {
+  min-height: 38px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(37, 55, 53, 0.16);
+  border-radius: 9px;
+  color: #172522;
+  background: #fbfcfa;
 }
 
 .segmented-control {

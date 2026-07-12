@@ -40,6 +40,7 @@ export function Pet() {
     selectCharacter,
     selectSkin,
     addCustomPet,
+    setChatHistory,
     applyCareAction,
     resetPet,
     resetAll,
@@ -154,6 +155,7 @@ export function Pet() {
           onSelectSkin={selectSkin}
           onPatchState={patchState}
           onAddCustomPet={addCustomPet}
+          onSetChatHistory={setChatHistory}
           onResetPet={resetPet}
           onResetAll={resetAll}
           initialTab={dashboardSection ?? "care"}

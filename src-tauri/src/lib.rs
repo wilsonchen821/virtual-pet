@@ -1,6 +1,41 @@
 use tauri::WebviewWindow;
 use sysinfo::System;
 use std::fs;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize, Serialize, Clone)]
+struct ChatMessage {
+    role: String,
+    content: String,
+}
+
+#[derive(Debug, Serialize)]
+struct OpenAiChatRequest {
+    model: String,
+    messages: Vec<ChatMessage>,
+    temperature: f32,
+    max_tokens: u16,
+}
+
+#[derive(Debug, Deserialize)]
+struct OpenAiChatResponse {
+    choices: Vec<OpenAiChoice>,
+}
+
+#[derive(Debug, Deserialize)]
+struct OpenAiChoice {
+    message: ChatMessage,
+}
+
+#[derive(Debug, Deserialize)]
+struct OpenAiErrorResponse {
+    error: Option<OpenAiError>,
+}
+
+#[derive(Debug, Deserialize)]
+struct OpenAiError {
+    message: String,
+}
 
 #[tauri::command]
 async fn start_dragging(window: WebviewWindow) -> Result<(), String> {
@@ -106,6 +141,85 @@ fn get_file_extension(path: String) -> Result<String, String> {
         .ok_or_else(|| "No file extension found".to_string())
 }
 
+#[tauri::command]
+async fn chat_with_pet(
+    pet_name: String,
+    species: String,
+    personality: String,
+    mood: String,
+    hunger: u8,
+    happiness: u8,
+    energy: u8,
+    api_key: Option<String>,
+    model: Option<String>,
+    base_url: Option<String>,
+    messages: Vec<ChatMessage>,
+) -> Result<String, String> {
+    let api_key = api_key
+        .filter(|value| !value.trim().is_empty())
+        .or_else(|| std::env::var("OPENAI_API_KEY").ok())
+        .ok_or_else(|| "Missing API key. Add one in Settings or set OPENAI_API_KEY before launching the app.".to_string())?;
+    let model = model
+        .filter(|value| !value.trim().is_empty())
+        .or_else(|| std::env::var("OPENAI_MODEL").ok())
+        .unwrap_or_else(|| "gpt-4o-mini".to_string());
+    let base_url = base_url
+        .filter(|value| !value.trim().is_empty())
+        .or_else(|| std::env::var("OPENAI_BASE_URL").ok())
+        .unwrap_or_else(|| "https://api.openai.com/v1".to_string())
+        .trim_end_matches('/')
+        .to_string();
+
+    let mut prompt_messages = vec![ChatMessage {
+        role: "system".to_string(),
+        content: format!(
+            "You are {pet_name}, a virtual desktop pet. Species: {species}. Personality: {personality}. Current mood: {mood}. Stats: hunger/fullness {hunger}%, happiness {happiness}%, energy {energy}%. Reply as the pet in a warm, playful, concise way. Keep replies under 70 words. Do not claim to perform real-world actions. If the user asks for medical, legal, financial, or dangerous advice, be gentle and tell them you are only a companion pet."
+        ),
+    }];
+
+    let start = messages.len().saturating_sub(12);
+    prompt_messages.extend(messages[start..].iter().cloned());
+
+    let request = OpenAiChatRequest {
+        model,
+        messages: prompt_messages,
+        temperature: 0.8,
+        max_tokens: 140,
+    };
+
+    let client = reqwest::Client::new();
+    let response = client
+        .post(format!("{base_url}/chat/completions"))
+        .bearer_auth(api_key)
+        .json(&request)
+        .send()
+        .await
+        .map_err(|err| format!("Could not reach the LLM provider: {err}"))?;
+
+    let status = response.status();
+    if !status.is_success() {
+        let error_text = response.text().await.unwrap_or_default();
+        if let Ok(error) = serde_json::from_str::<OpenAiErrorResponse>(&error_text) {
+            if let Some(error) = error.error {
+                return Err(error.message);
+            }
+        }
+        return Err(format!("LLM request failed with status {status}."));
+    }
+
+    let completion = response
+        .json::<OpenAiChatResponse>()
+        .await
+        .map_err(|err| format!("Could not read the LLM response: {err}"))?;
+
+    completion
+        .choices
+        .first()
+        .map(|choice| choice.message.content.trim().to_string())
+        .filter(|content| !content.is_empty())
+        .ok_or_else(|| "The LLM response was empty.".to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -131,7 +245,8 @@ pub fn run() {
             get_system_stats,
             speak,
             read_image_file,
-            get_file_extension
+            get_file_extension,
+            chat_with_pet
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

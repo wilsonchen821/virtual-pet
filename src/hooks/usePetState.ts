@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PET_CATALOG, getCharacter } from "../data/petCatalog";
 import { getDefaultSkinId, getSkin } from "../data/skinCatalog";
 import type {
+  ChatMessage,
   CustomPet,
   PetAction,
   PetProgress,
@@ -36,6 +37,11 @@ const DEFAULT_SETTINGS: PetSettings = {
   notifications: true,
   alwaysOnTop: true,
   movementMode: "normal",
+  llm: {
+    apiKey: "",
+    model: "gpt-4o-mini",
+    baseUrl: "https://api.openai.com/v1",
+  },
 };
 
 const DEFAULT_STATE: PetSaveState = {
@@ -48,6 +54,7 @@ const DEFAULT_STATE: PetSaveState = {
   settings: DEFAULT_SETTINGS,
   companionPosition: DEFAULT_POSITION,
   customPets: [],
+  chatHistory: [],
 };
 
 function clampStat(value: number) {
@@ -127,9 +134,14 @@ function migrateSavedState(saved: Partial<PetSaveState> | null): PetSaveState {
     settings: {
       ...DEFAULT_SETTINGS,
       ...saved.settings,
+      llm: {
+        ...DEFAULT_SETTINGS.llm,
+        ...saved.settings?.llm,
+      },
     },
     companionPosition: normalizePosition(saved.companionPosition ?? legacy.position),
     customPets,
+    chatHistory: Array.isArray(saved.chatHistory) ? saved.chatHistory.slice(-40) : [],
   };
 }
 
@@ -230,6 +242,13 @@ export function usePetState() {
     }));
   }, []);
 
+  const setChatHistory = useCallback((updater: (history: ChatMessage[]) => ChatMessage[]) => {
+    setState((current) => ({
+      ...current,
+      chatHistory: updater(current.chatHistory).slice(-40),
+    }));
+  }, []);
+
   const applyCareAction = useCallback((action: PetAction) => {
     setState((current) => {
       const stats = { ...current.stats };
@@ -276,6 +295,7 @@ export function usePetState() {
     selectCharacter,
     selectSkin,
     addCustomPet,
+    setChatHistory,
     applyCareAction,
     resetPet,
     resetAll,

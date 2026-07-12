@@ -60,6 +60,24 @@ npm run tauri dev
 npm run tauri build
 ```
 
+## Pet Chat
+
+The dashboard includes a Chat tab that talks to an OpenAI-compatible chat endpoint from the Tauri backend.
+
+Add your provider settings in the app at `Settings > Pet Chat LLM`, or set an API key before launching the desktop app:
+
+```bash
+export OPENAI_API_KEY="your-api-key"
+npm run tauri dev
+```
+
+Optional environment overrides:
+
+```bash
+export OPENAI_MODEL="gpt-4o-mini"
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+```
+
 ## Project Structure
 
 ```

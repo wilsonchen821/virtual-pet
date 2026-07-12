@@ -22,6 +22,8 @@ export type UnlockType = "free" | "premium" | "achievement" | "custom";
 
 export type MovementMode = "calm" | "normal" | "lively";
 
+export type ChatRole = "user" | "assistant";
+
 export interface Position {
   x: number;
   y: number;
@@ -90,6 +92,18 @@ export interface PetSettings {
   notifications: boolean;
   alwaysOnTop: boolean;
   movementMode: MovementMode;
+  llm: {
+    apiKey: string;
+    model: string;
+    baseUrl: string;
+  };
+}
+
+export interface ChatMessage {
+  id: string;
+  role: ChatRole;
+  content: string;
+  createdAt: number;
 }
 
 export interface PetSaveState {
@@ -102,4 +116,5 @@ export interface PetSaveState {
   settings: PetSettings;
   companionPosition: Position;
   customPets: CustomPet[];
+  chatHistory: ChatMessage[];
 }

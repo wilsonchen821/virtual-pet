@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type {
+  ChatMessage,
   CustomPet,
   PetAction,
   PetMood,
@@ -11,12 +12,13 @@ import type {
 import type { PetCharacter, PetSkin } from "../types/pet";
 import { CarePanel } from "./CarePanel";
 import { CharacterPicker } from "./CharacterPicker";
+import { ChatPanel } from "./ChatPanel";
 import { PetRenderer } from "./PetRenderer";
 import { ProgressPanel } from "./ProgressPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { SkinPicker } from "./SkinPicker";
 
-type DashboardTab = "care" | "characters" | "skins" | "progress" | "settings";
+type DashboardTab = "care" | "chat" | "characters" | "skins" | "progress" | "settings";
 
 interface PetDashboardProps {
   state: PetSaveState;
@@ -31,6 +33,7 @@ interface PetDashboardProps {
   onSelectSkin: (id: string) => void;
   onPatchState: (patch: Partial<PetSaveState>) => void;
   onAddCustomPet: (pet: CustomPet) => void;
+  onSetChatHistory: (updater: (history: ChatMessage[]) => ChatMessage[]) => void;
   onResetPet: () => void;
   onResetAll: () => void;
   initialTab?: DashboardTab;
@@ -38,6 +41,7 @@ interface PetDashboardProps {
 
 const TABS: Array<{ id: DashboardTab; label: string }> = [
   { id: "care", label: "Care" },
+  { id: "chat", label: "Chat" },
   { id: "characters", label: "Characters" },
   { id: "skins", label: "Skins" },
   { id: "progress", label: "Progress" },
@@ -57,6 +61,7 @@ export function PetDashboard({
   onSelectSkin,
   onPatchState,
   onAddCustomPet,
+  onSetChatHistory,
   onResetPet,
   onResetAll,
   initialTab = "care",
@@ -107,6 +112,18 @@ export function PetDashboard({
 
         {activeTab === "care" && (
           <CarePanel petName={state.petName || character.displayName} mood={mood} stats={stats} onCare={onCare} />
+        )}
+
+        {activeTab === "chat" && (
+          <ChatPanel
+            petName={state.petName || character.displayName}
+            character={character}
+            mood={mood}
+            stats={stats}
+            llmSettings={state.settings.llm}
+            messages={state.chatHistory}
+            onSetMessages={onSetChatHistory}
+          />
         )}
 
         {activeTab === "characters" && (
